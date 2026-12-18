@@ -32,6 +32,9 @@ function fail(reason: string): never {
 
 // Read and parse the manifest, turning unreadable or malformed input into
 // a plain-language failure instead of a raw stack from deep in the parser.
+// A leading UTF-8 BOM (some editors add one when saving) is stripped
+// before parsing, since JSON.parse rejects it; the file on disk is left
+// untouched, so the byte-for-byte copy in main() is unaffected.
 function loadManifest(manifestPath: string): Manifest {
   let raw: string;
   try {
@@ -42,7 +45,7 @@ function loadManifest(manifestPath: string): Manifest {
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(raw!);
+    parsed = JSON.parse(raw!.replace(/^\uFEFF/, ""));
   } catch {
     fail("file is not valid JSON");
   }
